@@ -1,0 +1,4 @@
+# Elonezeti masolat jovahagyashoz. Nem ez az eles oldal.
+# A keresokbol kizarva, hogy ne versenyezzen a ckp.hu talalataival.
+User-agent: *
+Disallow: /
