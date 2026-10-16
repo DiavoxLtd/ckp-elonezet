@@ -3,6 +3,66 @@
    Token-alapu stiluslap. Hardcoded szin/terkoz TILOS a komponensekben.
    ========================================================================== */
 
+/* ==========================================================================
+   Webfont - ONKISZOLGALAS (K20)
+   A betuk a sajat kiszolgalonkrol jonnek, NEM a fonts.gstatic.com-rol.
+   Ok: CDN-rol a latogato IP-je es User-Agentje minden oldalletoltesnel
+   kimegy a Google fele, elozetes hozzajarulas nelkul - ez volt az egyetlen
+   akaratlan, harmadik fel fele iranyulo adataramlas az oldalon.
+   Sulyok: Jost 600 (cimsor) + DM Sans 400/700 (szoveg) - amit a lap tenylegesen
+   hasznal. Az 500-as vagat es a cirill subset kimaradt: sehol nincs ra szukseg.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/dmsans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/dmsans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/dmsans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/dmsans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/jost-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/jost-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
 :root {
   /* --- Szin --------------------------------------------------------------
      A markaszinek a HATALYOS logo VEKTORABOL (CJ_logo_2024-02.svg, 2024-10-04),
@@ -370,8 +430,12 @@ img { max-width: 100%; height: auto; display: block; }
   letter-spacing: -.02em; color: var(--grape);
   flex: 0 0 5.5ch;
 }
+/* auto-fit, NEM fix ket oszlop: a TUV-sor kivetele utan harom teny maradt,
+   es a 2x2 racsban a negyedik cella uresen tatongott - pont az a fel-ures
+   sav, amit a hasabok-kapu tilt. Az auto-fit a felesleges savot 0-ra huzza,
+   igy a sor barmennyi tetelnel kitolt. */
 @media (min-width: 40em) {
-  .facts { grid-template-columns: 1fr 1fr; column-gap: var(--s7); }
+  .facts { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); column-gap: var(--s7); }
 }
 
 /* Jatek-lista: EGYSEGES meret, racsban.
@@ -444,6 +508,14 @@ img { max-width: 100%; height: auto; display: block; }
   max-width: calc(var(--measure) + var(--s5) * 2);
 }
 .note--punch { background: var(--punch-l); }
+/* Datumhoz kotott kozlemeny (data-until): a JS a lejarat utan elrejti.
+   !important: a szeles .note:has() grid-szabalya specifikusabb (merve). */
+[data-until][hidden] { display: none !important; }
+.note--szunet { margin-top: 0; margin-bottom: var(--s6); }
+.hours + .note--szunet { margin-top: var(--s5); margin-bottom: 0; }
+.note .hours { margin-block: 0 var(--s4); }
+.hours b { white-space: nowrap; }
+.note .hours li { border-color: var(--line); }
 .note > :last-child { margin-bottom: 0; }
 .note h2, .note h3 { font-size: var(--t-lg); letter-spacing: -.01em; line-height: 1.2; margin-bottom: var(--s3); }
 
@@ -566,6 +638,11 @@ img { max-width: 100%; height: auto; display: block; }
 .cta-strip .btn--primary { background: var(--paper); color: var(--grape); }
 .cta-strip .btn--primary:hover { background: var(--sun); color: var(--ink); }
 
+/* A savba agyazott szoveg-link: a globalis link-szin (--grape) itt a sajat
+   hatteren tunne el, ezert a vilagos alapszint hasznaljuk. */
+.cta-strip p a { color: var(--paper); text-decoration-thickness: 2px; }
+.cta-strip p a:hover { color: var(--sun); }
+
 /* Szeles kepernyon a sav VALOBAN sav: szoveg balra, gomb jobbra, egy sorban.
    Enelkul a teljes szelessegu lila doboz belsejeben a tartalom a bal felben
    allt, es alatta-mellette ures maradt - ugyanaz a fel-ures latvany, amit a
@@ -665,7 +742,11 @@ img { max-width: 100%; height: auto; display: block; }
    ========================================================================== */
 
 .programs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
-@media (min-width: 40em) { .programs { grid-template-columns: 1fr 1fr; column-gap: var(--s6); } }
+/* Paratlan elemszam (7) -> kiegyensulyozott hasabok racs helyett: oszloponkent idorendben olvashato */
+@media (min-width: 40em) {
+  .programs { display: block; columns: 2; column-gap: var(--s6); }
+  .programs li { break-inside: avoid; margin-bottom: var(--s4); }
+}
 .programs li {
   display: flex; gap: var(--s4); align-items: flex-start;
   padding-block: var(--s4); border-top: 1px solid var(--line);

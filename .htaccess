@@ -1,0 +1,28 @@
+# ============================================================
+# Campona Jatszohaz - a regi (PHP-CMS) URL-ek 301 atiranyitasa
+# az uj statikus oldalakra. A regi oldal 2011-2025 kozott elt,
+# az aloldalai indexeltek lehetnek - ne essenek 404-re.
+# .htaccess-ben, mert statikus oldal: nincs ISPConfig-vhost-iras
+# es nincs Apache-reload (nulla Sentinel-kockazat).
+# ============================================================
+RewriteEngine On
+
+# A .well-known (Let's Encrypt cert-challenge stb.) erintetlen marad
+RewriteRule ^\.well-known/ - [L]
+
+# A meglevo fajlok es konyvtarak mindig nyernek - rajuk nincs redirect
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# --- Tartalmi aloldalak: regi -> uj ---
+RewriteRule ^jatszohazunk(-kepekben)?\.html$          /a-park.html           [R=301,L]
+RewriteRule ^hazirend\.html$                          /a-park.html#hazirend  [R=301,L,NE]
+RewriteRule ^(jatekido|kedvezmenyek)\.html$           /arak.html             [R=301,L]
+RewriteRule ^(szuletesnap|angrybirds-szulinap)\.html$ /szulinap.html         [R=301,L]
+RewriteRule ^elerhetoseg\.html$                       /kapcsolat.html        [R=301,L]
+RewriteRule ^allaslehetoseg\.html$                    /kapcsolat.html        [R=301,L]
+RewriteRule ^gdpr-cookies\.html$                      /adatvedelem.html      [R=301,L]
+
+# --- Minden egyeb regi .html (esemeny-oldalak, partnerek, lot-reg stb.) -> fooldal ---
+RewriteRule \.html$                                   /                      [R=301,L]

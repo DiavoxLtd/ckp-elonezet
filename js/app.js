@@ -41,14 +41,30 @@
     { open: 10, close: 20 }  // szombat
   ];
 
-  var DAYS = ["vasarnap", "hetfon", "kedden", "szerdan", "csutortokon", "penteken", "szombaton"];
+  /* Datumhoz kotott eltero nyitvatartas (ev-ho-nap -> nyitas/zaras).
+     FORRAS: Papp Ildiko, 2026-10-16 (oszi szunet). Lejart sorok torolhetok. */
+  var KIVETEL = {
+    "2026-10-23": { open: 10, close: 19 },
+    "2026-11-01": { open: 10, close: 19 }
+  };
+
+  /* Kepernyon megjeleno szoveg: az ekezet \u-escape-pel (a kodban ekezet tilos). */
+  var DAYS = ["vas\u00e1rnap", "h\u00e9tf\u0151n", "kedden", "szerd\u00e1n", "cs\u00fct\u00f6rt\u00f6k\u00f6n", "p\u00e9nteken", "szombaton"];
 
   function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  function datumKulcs(d) {
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  function hoursFor(d) {
+    return KIVETEL[datumKulcs(d)] || HOURS[d.getDay()];
+  }
 
   function render(el) {
     var now = new Date();
     var day = now.getDay();
-    var today = HOURS[day];
+    var today = hoursFor(now);
     var minsNow = now.getHours() * 60 + now.getMinutes();
     var isOpen = minsNow >= today.open * 60 && minsNow < today.close * 60;
 
@@ -62,13 +78,22 @@
       label.textContent = "Most nyitva";
       hours.textContent = pad(today.close) + ":00-ig";
     } else {
-      var nextDay = minsNow < today.open * 60 ? day : (day + 1) % 7;
-      var next = HOURS[nextDay];
-      label.textContent = "Most zarva";
+      var maMeg = minsNow < today.open * 60;
+      var holnap = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      var next = maMeg ? today : hoursFor(holnap);
+      var nextDay = maMeg ? day : holnap.getDay();
+      label.textContent = "Most z\u00e1rva";
       hours.textContent =
-        (nextDay === day ? "ma" : DAYS[nextDay]) + " " + pad(next.open) + ":00-tol";
+        (maMeg ? "ma" : DAYS[nextDay]) + " " + pad(next.open) + ":00-t\u00f3l";
     }
   }
+
+  /* Datumhoz kotott kozlemeny: data-until utani napon eltunik.
+     Biztonsagi halo - a lejart dobozt a HTML-bol is torolni kell. */
+  var maKulcs = datumKulcs(new Date());
+  Array.prototype.forEach.call(document.querySelectorAll("[data-until]"), function (el) {
+    if (maKulcs > el.getAttribute("data-until")) el.hidden = true;
+  });
 
   var status = document.querySelector(".status[data-live]");
   if (status) {
@@ -86,7 +111,7 @@
       if (!host) return;
       var f = document.createElement("iframe");
       f.className = "map";
-      f.title = "A Campona bevasarlokozpont terkepen";
+      f.title = "A Campona bev\u00e1s\u00e1rl\u00f3k\u00f6zpont t\u00e9rk\u00e9pen";
       f.loading = "lazy";
       /* Semmi ne menjen ki az OSM-nek arrol, MELYIK oldalrol jott a keres.
          A "no-referrer-when-downgrade" HTTPS->HTTPS eseten a TELJES URL-t
@@ -103,7 +128,7 @@
      A gorgetest, a swipe-ot es a nyilbillentyuket a bongeszo intezi
      (scroll-snap). A JS a gombokat, a szamlalot es az automata leptetest koti be.
 
-     Az automata leptetes WCAG 2.2.2 alá esik (5 masodpercnel hosszabb mozgo
+     Az automata leptetes WCAG 2.2.2 ala esik (5 masodpercnel hosszabb mozgo
      tartalomhoz KELL szuneteltetes), ezert:
        - van lathato szunet/inditas gomb,
        - egerrel fole erve es billentyuzet-fokuszkor megall,
