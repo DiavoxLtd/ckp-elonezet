@@ -519,6 +519,38 @@ img { max-width: 100%; height: auto; display: block; }
 .note > :last-child { margin-bottom: 0; }
 .note h2, .note h3 { font-size: var(--t-lg); letter-spacing: -.01em; line-height: 1.2; margin-bottom: var(--s3); }
 
+/* Kepes kozlemeny (pl. program-plakat). Mobilon: kis kep + mellette a cim,
+   a szoveg alatta teljes szelessegben (a keskeny hasabban rosszul tort).
+   Szelesen a tobbi doboz rendje: bal hasabban a kep (a cim helyen), jobb
+   hasabban a cim + szoveg, ugyanazon a vonalon, mint a tobbi dobozban.
+   A cim nem kozvetlen gyerek, igy a .note:has(> h2) grid nem hat ra. */
+.note--kepes {
+  --kep-w: 6.5rem;
+  max-width: none;
+  display: grid; grid-template-columns: var(--kep-w) minmax(0, 1fr);
+  gap: var(--s3) var(--s4); align-items: start;
+}
+.note--kepes > img { width: var(--kep-w); height: auto; border-radius: var(--r-sm); display: block; }
+.note--kepes > div { display: contents; }
+.note--kepes > div > :not(h2) { grid-column: 1 / -1; }
+.note--kepes h2 { grid-column: 2; grid-row: 1; align-self: center; }
+.note--kepes > div > :last-child { margin-bottom: 0; }
+/* Fekvo kep: mobilon a keskeny hasabban a cim szetesne -> a kep kulon sorban, teljes szelessegben. */
+.note--kepes-fekvo { --kep-w: 100%; grid-template-columns: minmax(0, 1fr); }
+.note--kepes-fekvo > img { max-width: 20rem; }
+.note--kepes-fekvo h2 { grid-column: 1; grid-row: auto; }
+@media (min-width: 40em) {
+  .note--kepes { --kep-w: 10rem; gap: var(--s3) var(--s6); }
+  .note--kepes > div { display: block; max-width: var(--measure); }
+  .note--kepes h2 { align-self: auto; }
+  .note--kepes-fekvo { --kep-w: 16rem; grid-template-columns: var(--kep-w) minmax(0, 1fr); }
+  .note--kepes-fekvo h2 { grid-column: auto; }
+}
+@media (min-width: 64em) {
+  .note--kepes { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: var(--s3) var(--s7); padding: var(--s6); }
+  .note--kepes > div { max-width: none; }
+}
+
 /* Szeles szekcioban a cimes doboz ugyanazt a rendet koveti, mint a szekcio
    bevezetoje: cim balra, szoveg jobbra, a doboz teljes szelessegu. Kulonben
    egy 600 px-es doboz all a 1120 px-es savban, es mellette ures a fel oldal.

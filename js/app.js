@@ -41,11 +41,18 @@
     { open: 10, close: 20 }  // szombat
   ];
 
-  /* Datumhoz kotott eltero nyitvatartas (ev-ho-nap -> nyitas/zaras).
-     FORRAS: Papp Ildiko, 2026-10-16 (oszi szunet). Lejart sorok torolhetok. */
+  /* Datumhoz kotott eltero nyitvatartas (ev-ho-nap -> nyitas/zaras ORABAN, tort ora is lehet: 15.5 = 15:30;
+     zart nap: open = close = 0).
+     FORRAS: Papp Ildiko, 2026-11-11 (dec. 4. zartkoru rendezveny) es 2026-11-12 (unnepi nyitvatartas).
+     Lejart sorok torolhetok. */
   var KIVETEL = {
-    "2026-10-23": { open: 10, close: 19 },
-    "2026-11-01": { open: 10, close: 19 }
+    "2026-12-04": { open: 10, close: 15.5 },
+    "2026-12-24": { open: 0, close: 0 },
+    "2026-12-25": { open: 0, close: 0 },
+    "2026-12-26": { open: 0, close: 0 },
+    "2026-12-27": { open: 9, close: 19 },
+    "2026-12-31": { open: 10, close: 19 },
+    "2027-01-01": { open: 0, close: 0 }
   };
 
   /* Kepernyon megjeleno szoveg: az ekezet \u-escape-pel (a kodban ekezet tilos). */
@@ -59,6 +66,12 @@
 
   function hoursFor(d) {
     return KIVETEL[datumKulcs(d)] || HOURS[d.getDay()];
+  }
+
+  /* Ora (tort is) -> "HH:MM" */
+  function ido(h) {
+    var m = Math.round(h * 60);
+    return pad(Math.floor(m / 60)) + ":" + pad(m % 60);
   }
 
   function render(el) {
@@ -76,15 +89,24 @@
 
     if (isOpen) {
       label.textContent = "Most nyitva";
-      hours.textContent = pad(today.close) + ":00-ig";
+      hours.textContent = ido(today.close) + "-ig";
     } else {
-      var maMeg = minsNow < today.open * 60;
-      var holnap = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      var next = maMeg ? today : hoursFor(holnap);
-      var nextDay = maMeg ? day : holnap.getDay();
       label.textContent = "Most z\u00e1rva";
-      hours.textContent =
-        (maMeg ? "ma" : DAYS[nextDay]) + " " + pad(next.open) + ":00-t\u00f3l";
+      var maMeg = today.close > today.open && minsNow < today.open * 60;
+      if (maMeg) {
+        hours.textContent = "ma " + ido(today.open) + "-t\u00f3l";
+        return;
+      }
+      /* A kovetkezo nyitott nap (zart unnepnapokat atugorva, legfeljebb 7 nap). */
+      for (var k = 1; k <= 7; k++) {
+        var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
+        var h = hoursFor(d);
+        if (h.close > h.open) {
+          hours.textContent = DAYS[d.getDay()] + " " + ido(h.open) + "-t\u00f3l";
+          return;
+        }
+      }
+      hours.textContent = "";
     }
   }
 
