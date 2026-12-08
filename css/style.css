@@ -515,6 +515,8 @@ img { max-width: 100%; height: auto; display: block; }
 .hours + .note--szunet { margin-top: var(--s5); margin-bottom: 0; }
 .note .hours { margin-block: 0 var(--s4); }
 .hours b { white-space: nowrap; }
+/* Egyben tartott kifejezes (pl. "18:00-kor"): a kotojelnel ne torjon. */
+.egyben { white-space: nowrap; }
 .note .hours li { border-color: var(--line); }
 .note > :last-child { margin-bottom: 0; }
 .note h2, .note h3 { font-size: var(--t-lg); letter-spacing: -.01em; line-height: 1.2; margin-bottom: var(--s3); }

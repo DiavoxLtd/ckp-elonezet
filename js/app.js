@@ -43,10 +43,10 @@
 
   /* Datumhoz kotott eltero nyitvatartas (ev-ho-nap -> nyitas/zaras ORABAN, tort ora is lehet: 15.5 = 15:30;
      zart nap: open = close = 0).
-     FORRAS: Papp Ildiko, 2026-11-11 (dec. 4. zartkoru rendezveny) es 2026-11-12 (unnepi nyitvatartas).
+     FORRAS: Papp Ildiko, 2026-11-12 (unnepi nyitvatartas); Farkas-Toth Nikoletta, 2026-12-08 (dec. 17. 18-ig).
      Lejart sorok torolhetok. */
   var KIVETEL = {
-    "2026-12-04": { open: 10, close: 15.5 },
+    "2026-12-17": { open: 10, close: 18 },
     "2026-12-24": { open: 0, close: 0 },
     "2026-12-25": { open: 0, close: 0 },
     "2026-12-26": { open: 0, close: 0 },
